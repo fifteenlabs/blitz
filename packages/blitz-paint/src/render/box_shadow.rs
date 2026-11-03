@@ -106,6 +106,13 @@ pub(super) fn std_dev(blur: f32, scale: f64) -> f64 {
     blur as f64 * 0.5 * scale
 }
 
+/// How far past the border box an outset shadow's blurred edge can still ink, before its
+/// offset, in device pixels: its spread plus five standard deviations, beyond which a
+/// gaussian is indistinguishable from zero. The painter's cull sizes its ink margin by this.
+pub(super) fn shadow_reach(shadow: &BoxShadow, scale: f64) -> f64 {
+    shadow.spread.px() as f64 * scale + std_dev(shadow.base.blur.px(), scale) * 5.0
+}
+
 /// A shadow's `<offset-x> <offset-y>`, in those same device pixels.
 pub(super) fn shadow_offset(shadow: &BoxShadow, scale: f64) -> Vec2 {
     Vec2::new(

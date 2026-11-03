@@ -27,6 +27,7 @@ mod device_coalescing;
 mod dir_attribute;
 mod display_contents;
 mod drag_and_drop;
+mod email_tables;
 mod event_queue;
 mod filter_scale;
 mod flex_br;
