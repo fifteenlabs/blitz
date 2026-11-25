@@ -77,13 +77,9 @@ impl ElementCx<'_, '_> {
         }
         let shadow_color: Color = shadow_color;
 
-        let offset = Vec2::new(
-            shadow.base.horizontal.px() as f64,
-            shadow.base.vertical.px() as f64,
-        ) * self.scale;
+        let offset = shadow_offset(shadow, self.scale);
         let spread = shadow.spread.px() as f64 * self.scale;
-        // The standard deviation of a CSS shadow's blur is half of its blur radius
-        let std_dev = shadow.base.blur.px() as f64 * self.scale / 2.0;
+        let std_dev = std_dev(shadow.base.blur.px(), self.scale);
 
         scene.draw_box_shadow(
             self.transform,
@@ -95,4 +91,25 @@ impl ElementCx<'_, '_> {
             kind,
         );
     }
+}
+
+/// The standard deviation of the gaussian a `box-shadow` blur radius asks for, in the
+/// device pixels the rest of the painted geometry is written in.
+///
+/// CSS defines the blur as a gaussian whose standard deviation is *half* the blur radius
+/// (CSS Backgrounds 3 § 5.4), and `PaintScene::draw_box_shadow` takes a standard
+/// deviation in the coordinate space of the `rect` it is handed — a backend applies the
+/// one `transform` to the rect, the corner radius and the deviation alike. Every other
+/// length that reaches `draw_box_shadow` from here has already been multiplied by
+/// `self.scale`, so this one has to be too.
+pub(super) fn std_dev(blur: f32, scale: f64) -> f64 {
+    blur as f64 * 0.5 * scale
+}
+
+/// A shadow's `<offset-x> <offset-y>`, in those same device pixels.
+pub(super) fn shadow_offset(shadow: &BoxShadow, scale: f64) -> Vec2 {
+    Vec2::new(
+        shadow.base.horizontal.px() as f64 * scale,
+        shadow.base.vertical.px() as f64 * scale,
+    )
 }
